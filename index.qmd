@@ -1,0 +1,101 @@
+---
+title: "Hurricane Hole Coral Photo Atlas"
+---
+
+```{=html}
+<p>Explore coral observations across survey dates and sites. Filter the photo
+archive and mapped observations by taxon or substrate.</p>
+
+<p class="public-data-note">
+  Photos and precise survey locations are publicly accessible from this atlas.
+</p>
+
+<section class="atlas-stats" aria-label="Collection summary">
+  <div class="stat-card">
+    <span class="stat-label">Photos</span>
+    <strong id="total-photos">Loading</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Taxa</span>
+    <strong id="taxon-count">Loading</strong>
+  </div>
+</section>
+
+<section class="atlas-controls" aria-label="Photo filters">
+  <label>
+    Taxon
+    <select id="taxon-filter">
+      <option value="">All taxa</option>
+    </select>
+  </label>
+  <label>
+    Substrate
+    <select id="substrate-filter">
+      <option value="">All substrates</option>
+    </select>
+  </label>
+  <button id="clear-filters" class="button-secondary" type="button">Clear filters</button>
+</section>
+
+<section class="atlas-section" aria-labelledby="map-heading">
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker">Where they were observed</p>
+      <h2 id="map-heading">Survey map</h2>
+    </div>
+    <p id="map-count" class="result-count" role="status">Loading map data…</p>
+  </div>
+  <div id="map" role="application" aria-label="Map of coral survey photo locations"></div>
+  <p id="map-note" class="map-note"></p>
+  <p id="load-error" class="load-error" role="alert" hidden>
+    Atlas data could not be loaded. Render and serve the Quarto project over HTTP.
+  </p>
+</section>
+
+<section class="atlas-section" aria-labelledby="gallery-heading">
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker">Browse the collection</p>
+      <h2 id="gallery-heading">Survey photos</h2>
+    </div>
+    <p id="gallery-count" class="result-count" role="status">Loading photos…</p>
+  </div>
+  <div id="gallery" class="photo-grid" aria-live="polite"></div>
+  <p id="empty-state" class="empty-state" hidden>No photos match those filters.</p>
+  <button id="load-more" class="button-secondary load-more" type="button" hidden>
+    Load more photos
+  </button>
+</section>
+
+<dialog id="photo-dialog" class="photo-dialog" aria-label="Photo details">
+  <button id="dialog-close" class="dialog-close" type="button" aria-label="Close photo">
+    Close
+  </button>
+  <img id="dialog-image" alt="">
+  <div class="dialog-caption">
+    <p id="dialog-taxa"></p>
+  </div>
+</dialog>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+  crossorigin=""
+>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+>
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  crossorigin=""
+></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="coral-atlas.js"></script>
+```

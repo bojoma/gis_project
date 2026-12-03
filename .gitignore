@@ -49,7 +49,15 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
-# compiled code 
+# compiled code
 src/*.o
 src/*.so
 src/*.dll
+
+# Quarto output and local photo cache
+/_site/
+/.quarto/
+/coral_photo_bundle/photos/
+/index_files/
+__pycache__/
+.DS_Store

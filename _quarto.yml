@@ -1,0 +1,19 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+
+website:
+  title: "Hurricane Hole Coral Photo Atlas"
+  navbar: false
+
+format:
+  html:
+    toc: false
+    page-layout: full
+    css: coral-atlas.css
+
+resources:
+  - coral_photo_bundle/photos.json
+  - coral_photo_bundle/photo_points.geojson

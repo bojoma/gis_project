@@ -1,0 +1,48 @@
+{
+  "built_at_utc": "2026-12-03T15:58:25.582095+00:00",
+  "photo_count": 636,
+  "annotation_count": 1081,
+  "geotagged_photo_count": 635,
+  "missing_gps_photo_count": 1,
+  "copied_photo_bytes": 2021211547,
+  "coordinate_match_counts": {
+    "missing": 1,
+    "project": 618,
+    "track_timestamp": 11,
+    "unique_filename": 6
+  },
+  "class_annotation_counts": {
+    "ACER": 0,
+    "APAL": 0,
+    "CNAT": 16,
+    "DCYL": 2,
+    "DLAB": 45,
+    "DSTO": 1,
+    "EFAS": 79,
+    "MCAV": 30,
+    "MLAM": 0,
+    "MMEA": 0,
+    "MYCE": 0,
+    "OANN": 124,
+    "OFAV": 31,
+    "OFRA": 78,
+    "ORBI": 610,
+    "PCLI": 0,
+    "PHAM": 54,
+    "PSTR": 1,
+    "RACR": 0,
+    "RMEA": 7,
+    "SCUB": 3,
+    "SLAC": 0
+  },
+  "missing_gps_photos": [
+    {
+      "project_folder": "otter/oc_red_4-28-26",
+      "photo_filename": "P4281002.JPG",
+      "photo_path": "photos/otter/oc_red_4-28-26/P4281002.JPG",
+      "classes": [
+        "OFAV"
+      ]
+    }
+  ]
+}
