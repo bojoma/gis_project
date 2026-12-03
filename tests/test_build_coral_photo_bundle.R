@@ -28,6 +28,8 @@ expect_equal(sort(unique(vapply(annotations, `[[`, character(1), "class"))), c("
 expect_equal(sort(unique(vapply(annotations, `[[`, character(1), "taxon_group"))),
              c("Acroporidae recruit", "Mycetophyllia", "Scolymia"))
 expect_equal(sort(unique(vapply(annotations, `[[`, character(1), "substrate"))), c("", "R"))
+expect_equal(unname(class_groups[c("PSTR", "PCLI", "RMEA")]),
+             c("Pseudodiploria strigosa", "Pseudodiploria clivosa", "Meandrinidae recruit"))
 
 root <- tempfile("coral-r-test")
 dir.create(root)
@@ -72,15 +74,17 @@ records <- collect_photos(taglab_root, coordinate_root, photo_root,
                           gps_overrides_path = override_path)
 output_dir <- file.path(root, "bundle")
 report <- build_bundle(output_dir, records)
-expect_equal(report$photo_count, 3)
+expect_equal(report$photo_count, 2)
 expect_equal(report$geotagged_photo_count, 2)
-expect_equal(report$missing_gps_photo_count, 1)
+expect_equal(report$missing_gps_photo_count, 0)
 expect_true(file.exists(file.path(output_dir, "photos", "owner", "survey_1", "P1.JPG")))
 photos <- fromJSON(file.path(output_dir, "photos.json"), simplifyVector = FALSE)
+expect_equal(length(photos), 2)
 expect_equal(sort(unlist(photos[[1]]$classes)), c("DLAB", "ORBI"))
 geojson <- fromJSON(file.path(output_dir, "photo_points.geojson"), simplifyVector = FALSE)
 expect_equal(length(geojson$features), 2)
 expect_equal(unlist(geojson$features[[1]]$geometry$coordinates), c(-64.6, 18.3))
+expect_true(!file.exists(file.path(output_dir, "photos", "owner", "survey_1", "P3.JPG")))
 
 unlink(root, recursive = TRUE)
 cat("R bundle tests passed\n")

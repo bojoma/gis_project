@@ -83,13 +83,12 @@ distinct. The output contains:
 - `build_report.json` — class counts, copied size, and a list of photos whose
   GPS is missing.
 
-The current TagLab data yields about 2 GB of matching images. The builder keeps
-photos without a GPS match and lists them in `build_report.json`; they are
-included in `photos.json` but not mapped in the GeoJSON. Coordinate matching
-uses the project name first, then permits a cross-project filename fallback
-only when that filename has one unique coordinate pair across all cleaned
-tables. The chosen matching mode and source table are recorded for auditing.
-It does not infer a location.
+The current TagLab data yields about 2 GB of matching images. The builder
+excludes photos without a GPS match from the bundle. Coordinate matching uses
+the project name first, then permits a cross-project filename fallback only
+when that filename has one unique coordinate pair across all cleaned tables.
+The chosen matching mode and source table are recorded for auditing. It does
+not infer a location.
 
 `gps_coordinate_overrides.csv` contains manually audited matches recovered
 from synchronized camera and GPS track timestamps. For the April 28 yellow

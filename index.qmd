@@ -2,7 +2,7 @@
 title: "Hurricane Hole Coral Photo Atlas"
 ---
 
-Explore coral observations across survey dates and sites. Use the filters to
+Explore coral observations Hurricane Hole, St. John, U.S. Virgin Islands, a unique co-existing mangrove-habitat which suffered extensive damage following the 2017 hurricanes. Surveys were conducted February - September 2026 to catalogue existing coral colonies. Photos included here are limited to target taxa. Use the filters to
 explore mapped observations by taxon or substrate.
 
 Photos and precise survey locations are publicly accessible from this atlas.

@@ -1,48 +1,38 @@
 {
-  "built_at_utc": "2026-12-03T15:58:25.582095+00:00",
-  "photo_count": 636,
-  "annotation_count": 1081,
-  "geotagged_photo_count": 635,
-  "missing_gps_photo_count": 1,
-  "copied_photo_bytes": 2021211547,
+  "built_at_utc": "2026-12-03 19:04:50 UTC",
+  "photo_count": 632,
+  "annotation_count": 1077,
+  "geotagged_photo_count": 632,
+  "missing_gps_photo_count": 0,
+  "copied_photo_bytes": 2010267938,
   "coordinate_match_counts": {
-    "missing": 1,
-    "project": 618,
+    "project": 615,
     "track_timestamp": 11,
     "unique_filename": 6
   },
   "class_annotation_counts": {
+    "DLAB": 44,
+    "CNAT": 17,
+    "OANN": 123,
+    "OFAV": 30,
+    "OFRA": 78,
+    "PSTR": 1,
+    "PCLI": 0,
+    "MCAV": 30,
+    "MMEA": 0,
+    "DCYL": 2,
+    "DSTO": 1,
+    "MLAM": 0,
+    "MYCE": 0,
+    "SCUB": 3,
+    "SLAC": 0,
+    "EFAS": 62,
     "ACER": 0,
     "APAL": 0,
-    "CNAT": 16,
-    "DCYL": 2,
-    "DLAB": 45,
-    "DSTO": 1,
-    "EFAS": 79,
-    "MCAV": 30,
-    "MLAM": 0,
-    "MMEA": 0,
-    "MYCE": 0,
-    "OANN": 124,
-    "OFAV": 31,
-    "OFRA": 78,
-    "ORBI": 610,
-    "PCLI": 0,
-    "PHAM": 54,
-    "PSTR": 1,
     "RACR": 0,
-    "RMEA": 7,
-    "SCUB": 3,
-    "SLAC": 0
+    "ORBI": 610,
+    "RMEA": 3,
+    "PHAM": 73
   },
-  "missing_gps_photos": [
-    {
-      "project_folder": "otter/oc_red_4-28-26",
-      "photo_filename": "P4281002.JPG",
-      "photo_path": "photos/otter/oc_red_4-28-26/P4281002.JPG",
-      "classes": [
-        "OFAV"
-      ]
-    }
-  ]
+  "missing_gps_photos": []
 }
