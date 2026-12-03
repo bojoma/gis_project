@@ -2,10 +2,174 @@
 title: "Hurricane Hole Coral Photo Atlas"
 ---
 
-Explore coral observations Hurricane Hole, St. John, U.S. Virgin Islands, a unique co-existing mangrove-habitat which suffered extensive damage following the 2017 hurricanes. Surveys were conducted February - September 2026 to catalogue existing coral colonies. Photos included here are limited to target taxa. Use the filters to
+Explore coral observations in Hurricane Hole, St. John, U.S. Virgin Islands, a unique co-existing mangrove-habitat which suffered extensive damage following the 2017 hurricanes. Surveys were conducted February - September 2026 to catalogue existing coral colonies. Photos included here are limited to target taxa. Use the filters to
 explore mapped observations by taxon or substrate.
 
 Photos and precise survey locations are publicly accessible from this atlas.
+
+```{r}
+#| label: atlas-theme
+#| echo: false
+#| results: asis
+cat(
+  '<style>
+  :root {
+    color-scheme: dark;
+    --ink: #e5eee9;
+    --muted: #a4b5ad;
+    --sea: #72c6b3;
+    --sea-dark: #9cddcc;
+    --sand: #101916;
+    --paper: #19231f;
+    --line: #34443d;
+    --coral: #e59b7e;
+    --bs-body-bg: var(--sand);
+    --bs-body-color: var(--ink);
+    --bs-emphasis-color: #f2f7f4;
+    --bs-secondary-color: var(--muted);
+    --bs-tertiary-bg: #222f29;
+    --bs-border-color: var(--line);
+  }
+  html, body { background: var(--sand); color: var(--ink); }
+  body { font-size: 1rem; }
+  .page-columns, .page-full { max-width: 1440px; }
+  h1, h2, h3 { color: #f2f7f4; }
+  h1 {
+    margin-bottom: .6rem;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    letter-spacing: -.045em;
+  }
+  h2 {
+    margin-top: 2rem;
+    padding-bottom: .55rem;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    letter-spacing: -.025em;
+  }
+  p, label { color: var(--ink); }
+  .public-data-note {
+    margin: 1.3rem 0 1.5rem;
+    padding: .8rem 1rem;
+    border-left: 4px solid var(--coral);
+    background: #30231f;
+    color: #f1c5b2;
+    font-size: .92rem;
+  }
+  .atlas-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+    margin: 1.5rem 0;
+  }
+  .stat-card {
+    display: grid;
+    gap: .3rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: .7rem;
+    background: var(--paper);
+  }
+  .stat-label {
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 750;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .stat-card strong { color: var(--sea-dark); font-size: 1.7rem; }
+  .form-group {
+    margin: .8rem 0 1.5rem;
+    padding: .8rem;
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    background: var(--paper);
+  }
+  .control-label { color: var(--ink); font-weight: 700; }
+  .selectize-input, .selectize-dropdown,
+  .form-control, .dataTables_filter input {
+    border-color: #52645b !important;
+    background: #111a16 !important;
+    color: var(--ink) !important;
+  }
+  .selectize-dropdown .option { background: #19231f; color: var(--ink); }
+  .selectize-dropdown .active { background: #30473d; color: #fff; }
+  .leaflet-container {
+    width: 100%;
+    height: min(68vh, 720px) !important;
+    min-height: 420px;
+    border: 1px solid #52645b;
+    border-radius: .75rem;
+    background: #17211c;
+  }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: #19231f;
+    color: var(--ink);
+  }
+  .leaflet-control-zoom a, .leaflet-control-layers {
+    border-color: var(--line) !important;
+    background: #19231f !important;
+    color: var(--ink) !important;
+  }
+  .leaflet-control-attribution {
+    background: rgb(16 25 22 / 86%) !important;
+    color: var(--muted);
+  }
+  .leaflet-control-attribution a { color: #a8d9cb; }
+  .dataTables_wrapper, .dataTables_info, .dataTables_paginate,
+  .dataTables_length, .dataTables_filter { color: var(--muted) !important; }
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_info { display: none; }
+  table.dataTable, table.dataTable thead, table.dataTable tbody { display: block; width: 100% !important; }
+  table.dataTable thead { display: none; }
+  table.dataTable tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
+  }
+  table.dataTable tbody tr {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--line) !important;
+    border-radius: .7rem;
+    background: var(--paper) !important;
+    box-shadow: 0 3px 12px rgb(0 0 0 / 24%);
+  }
+  table.dataTable tbody td {
+    display: block;
+    padding: .65rem;
+    border: 0 !important;
+    color: var(--ink) !important;
+  }
+  table.dataTable tbody tr:hover { background: #24352e !important; }
+  .photo-card-link { display: block; background: #0c120f; }
+  table.dataTable img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: opacity 140ms ease;
+  }
+  .photo-card-link:hover img { opacity: .88; }
+  .taxon-label {
+    margin: 0;
+    color: #b7e7d8 !important;
+    font-size: .88rem;
+    font-weight: 700;
+  }
+  .dataTables_paginate .paginate_button { color: var(--ink) !important; }
+  .dataTables_paginate .paginate_button.current {
+    border-color: var(--line) !important;
+    background: #30473d !important;
+    color: var(--ink) !important;
+  }
+  @media (max-width: 600px) {
+    .leaflet-container { min-height: 55vh; }
+    table.dataTable tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  }
+  </style>'
+)
+```
 
 ```{r}
 #| label: setup
@@ -21,38 +185,124 @@ library(leaflet)
 
 photos <- fromJSON("coral_photo_bundle/photos.json", simplifyVector = FALSE)
 
-flatten_values <- function(photo, field) {
-  values <- photo[[field]]
-  if (is.null(values) || !length(values)) "" else paste(sort(unlist(values)), collapse = ", ")
+taxon_labels <- c(
+  ACER = "Acropora cervicornis",
+  APAL = "Acropora palmata",
+  CNAT = "Colpophyllia natans",
+  DCYL = "Dendrogyra cylindrus",
+  DLAB = "Diploria labyrinthiformis",
+  DSTO = "Dichocoenia stokesii",
+  EFAS = "Eusmilia fastigiata",
+  MCAV = "Montastraea cavernosa",
+  MLAM = "Mycetophyllia lamarckiana",
+  MMEA = "Meandrina meandrites",
+  MYCE = "Mycetophyllia spp.",
+  OANN = "Orbicella annularis",
+  OFAV = "Orbicella faveolata",
+  OFRA = "Orbicella franksi",
+  ORBI = "Orbicella spp.",
+  PCLI = "Pseudodiploria clivosa",
+  PHAM = "Phyllangia americana",
+  PSTR = "Pseudodiploria strigosa",
+  RACR = "Acroporidae recruit",
+  RMEA = "Meandrinidae recruit",
+  SCUB = "Scolymia cubensis",
+  SLAC = "Scolymia lacera",
+  Acropora = "Acropora spp.",
+  "Acroporidae recruit" = "Acroporidae recruit",
+  "Meandrinidae recruit" = "Meandrinidae recruit",
+  Mycetophyllia = "Mycetophyllia spp.",
+  "Pseudodiploria strigosa" = "Pseudodiploria strigosa",
+  "Pseudodiploria clivosa" = "Pseudodiploria clivosa",
+  Pseudodiploria = "Pseudodiploria spp.",
+  Scolymia = "Scolymia spp."
+)
+
+substrate_labels <- c(
+  R = "On root",
+  U = "Under mangrove prop roots",
+  M = "Under living canopy",
+  D = "Under dead mangroves",
+  MD = "Within 1 m of dead mangrove canopy",
+  S = "Along rocky shoreline",
+  B = "More than 1 m from shoreline",
+  DS = "Dead mangroves at shoreline"
+)
+
+format_taxon <- function(value, preview = FALSE) {
+  label <- unname(taxon_labels[value])
+  if (is.na(label)) label <- value
+  if (preview) label <- sub(" spp\\.$", " sp.", label)
+  label
+}
+
+taxon_html <- function(value) {
+  label <- format_taxon(value, preview = TRUE)
+  if (grepl(" recruit$", label) || grepl("^Meandrinidae", label) ||
+      grepl("^Acroporidae", label)) {
+    return(htmltools::htmlEscape(label))
+  }
+  suffix <- regmatches(label, regexpr(" (spp\\.|sp\\.)$", label))
+  has_suffix <- length(suffix) > 0 && nzchar(suffix)
+  name <- if (has_suffix) substr(label, 1, nchar(label) - nchar(suffix)) else label
+  paste0("<i>", htmltools::htmlEscape(name), "</i>", htmltools::htmlEscape(suffix))
 }
 
 atlas <- data.frame(
   Filename = vapply(photos, function(photo) photo$filename %||% "", character(1)),
-  Taxon = vapply(photos, function(photo) flatten_values(photo, "taxa"), character(1)),
-  Substrate = vapply(photos, function(photo) flatten_values(photo, "substrates"), character(1)),
+  TaxonKey = vapply(photos, function(photo) {
+    values <- photo$taxa
+    if (is.null(values) || !length(values)) "" else paste(sort(unlist(values)), collapse = ", ")
+  }, character(1)),
+  SubstrateKey = vapply(photos, function(photo) {
+    values <- photo$substrates
+    if (is.null(values) || !length(values)) "" else paste(sort(unlist(values)), collapse = ", ")
+  }, character(1)),
   Latitude = vapply(photos, function(photo) if (is.null(photo$lat)) NA_real_ else as.numeric(photo$lat), numeric(1)),
   Longitude = vapply(photos, function(photo) if (is.null(photo$lon)) NA_real_ else as.numeric(photo$lon), numeric(1)),
   URL = vapply(photos, function(photo) photo$src %||% "", character(1)),
   stringsAsFactors = FALSE
 )
 
-atlas$Photo <- paste0(
-  '<a href="', htmltools::htmlEscape(atlas$URL),
-  '" target="_blank"><img src="', htmltools::htmlEscape(atlas$URL),
-  '" alt="Coral survey photo" style="max-width:160px"></a>'
+atlas$Taxon <- vapply(atlas$TaxonKey, format_taxon, character(1))
+atlas$Substrate <- vapply(atlas$SubstrateKey, function(value) {
+  label <- unname(substrate_labels[value])
+  if (is.na(label)) value else label
+}, character(1))
+atlas$TaxonHtml <- vapply(atlas$TaxonKey, taxon_html, character(1))
+atlas$RowKey <- sprintf("photo-%04d", seq_len(nrow(atlas)))
+atlas$PhotoCard <- paste0(
+  '<a class="photo-card-link" href="', htmltools::htmlEscape(atlas$URL),
+  '" target="_blank" rel="noopener"><img src="', htmltools::htmlEscape(atlas$URL),
+  '" alt="Coral photo showing ', htmltools::htmlEscape(atlas$Taxon),
+  '" loading="lazy"></a><p class="taxon-label">', atlas$TaxonHtml, "</p>"
 )
 
 mapped <- atlas[!is.na(atlas$Latitude) & !is.na(atlas$Longitude), ]
-shared <- SharedData$new(mapped, key = ~Filename)
+shared <- SharedData$new(mapped, key = ~RowKey, group = "coral-atlas")
+gallery_shared <- SharedData$new(
+  mapped[, c("RowKey", "Filename", "Taxon", "Substrate", "PhotoCard")],
+  key = ~RowKey,
+  group = "coral-atlas"
+)
 ```
 
 ```{r}
 #| label: summary
 #| echo: false
-taxa <- sort(unique(unlist(strsplit(atlas$Taxon[atlas$Taxon != ""], ", "))))
-knitr::kable(
-  data.frame(Metric = c("Photos", "Taxa"), Value = c(nrow(atlas), length(taxa))),
-  col.names = c("Metric", "Value")
+taxa <- sort(unique(atlas$Taxon[atlas$Taxon != ""]))
+htmltools::div(
+  class = "atlas-stats",
+  htmltools::div(
+    class = "stat-card",
+    htmltools::span(class = "stat-label", "Photos"),
+    htmltools::strong(nrow(atlas))
+  ),
+  htmltools::div(
+    class = "stat-card",
+    htmltools::span(class = "stat-label", "Taxa"),
+    htmltools::strong(length(taxa))
+  )
 )
 ```
 
@@ -61,8 +311,8 @@ knitr::kable(
 ```{r}
 #| label: filters
 #| echo: false
-filter_select("taxon-filter", "Taxon", shared, ~Taxon, multiple = TRUE)
-filter_select("substrate-filter", "Substrate", shared, ~Substrate, multiple = TRUE)
+filter_select("taxon-filter", "Taxon", shared, ~Taxon, multiple = FALSE)
+filter_select("substrate-filter", "Substrate", shared, ~Substrate, multiple = FALSE)
 ```
 
 ## Survey map
@@ -82,7 +332,7 @@ leaflet(shared) |>
     popup = ~paste0(
       '<img src="', htmltools::htmlEscape(URL),
       '" alt="Coral survey photo" style="max-width:300px"><br>',
-      "<strong>", htmltools::htmlEscape(Taxon), "</strong>"
+      "<strong>", TaxonHtml, "</strong>"
     )
   )
 ```
@@ -93,11 +343,19 @@ leaflet(shared) |>
 #| label: photo-table
 #| echo: false
 datatable(
-  shared,
+  gallery_shared,
   escape = FALSE,
   filter = "none",
   rownames = FALSE,
-  options = list(pageLength = 12, autoWidth = TRUE),
-  colnames = c("Filename", "Taxon", "Substrate", "Latitude", "Longitude", "URL", "Photo")
+  options = list(
+    pageLength = 60,
+    autoWidth = TRUE,
+    scrollX = FALSE,
+    ordering = FALSE,
+    lengthChange = FALSE,
+    dom = "tp",
+    columnDefs = list(list(targets = c(0, 1, 2, 3), visible = FALSE))
+  ),
+  colnames = c("RowKey", "Filename", "Taxon", "Substrate", "Photo")
 )
 ```
