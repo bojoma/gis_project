@@ -1,0 +1,10 @@
+*.qmd linguist-language=R
+*.R linguist-detectable=true
+
+*.json linguist-vendored
+*.geojson linguist-vendored
+*.csv linguist-vendored
+*.gpkg linguist-vendored
+*.qgz linguist-vendored
+_quarto.yml linguist-vendored
+.github/** linguist-vendored
