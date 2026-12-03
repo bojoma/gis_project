@@ -8,3 +8,4 @@
 *.qgz linguist-vendored
 _quarto.yml linguist-vendored
 .github/** linguist-vendored
+docs/** linguist-vendored

@@ -7,8 +7,10 @@ project:
 website:
   title: "Hurricane Hole Coral Photo Atlas"
   navbar: false
+  search: false
 
 format:
   html:
     toc: false
     page-layout: full
+    embed-resources: true
