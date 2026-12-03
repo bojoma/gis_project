@@ -40,9 +40,6 @@ vignettes/*.pdf
 .Renviron
 .env
 
-# pkgdown site
-docs/
-
 # translation temp files
 po/*~
 
@@ -54,7 +51,7 @@ src/*.o
 src/*.so
 src/*.dll
 
-# Quarto output and local photo cache
+# Quarto cache and local photo cache
 /_site/
 /.quarto/
 /coral_photo_bundle/photos/

@@ -8,25 +8,24 @@ substrate.
 
 ## Render and preview locally
 
-Install Quarto, then run these commands from this repository's root:
+Install Quarto and the R packages used in `index.qmd` (`crosstalk`, `DT`,
+`jsonlite`, and `leaflet`), then run this command from the repository root:
 
 ```bash
 quarto render
-python3 -m http.server 8000 --directory _site
 ```
 
-Then open <http://localhost:8000>. Serving the rendered site over HTTP is
-required because the page fetches its JSON and GeoJSON data. The map libraries
-and satellite tiles are loaded from external services, and the photos load
-from the public bucket. Quarto 1.6.43 was used to test this project on macOS
-12; newer releases may require a newer macOS.
+The rendered site is written to `docs/`. Open `docs/index.html` to preview it.
+The photo gallery loads images from the public bucket. Quarto 1.6.43 was used
+to test this project on macOS 12; newer releases may require a newer macOS.
 
 ## Publish the site
 
-The GitHub Actions workflow in `.github/workflows/publish.yml` renders and
-deploys the site to GitHub Pages whenever changes are pushed to `main`.
-Configure the repository's **Settings → Pages → Build and deployment** source
-as **GitHub Actions**. The public site URL is
+Render the site locally with `quarto render`, then commit and push the updated
+`docs/` output along with any changed source files. Configure the repository's
+**Settings → Pages → Build and deployment** source as **Deploy from a branch**,
+select branch `main` and folder `/docs`. GitHub Pages serves the committed
+rendered site; no Actions deployment workflow is used. The public site URL is
 <https://bojoma.github.io/gis_project/>.
 
 The site publishes photo metadata and precise survey coordinates. The original
@@ -57,11 +56,11 @@ only to the generated CSV will be overwritten by a rebuild.
 
 The bundle builder reads active TagLab project JSON files, cleaned GPS
 coordinate tables, and original camera-offload photos. Those source datasets
-are not included in this standalone site repository. To rebuild the bundle,
-pass the paths to the source data on your computer, for example:
+are not included in this standalone site repository. To rebuild the bundle
+with R, pass the paths to the source data:
 
 ```bash
-python3 scripts/build_coral_photo_bundle.py \
+Rscript scripts/build_coral_photo_bundle.R \
   --taglab-root /path/to/taglab_projects \
   --coordinates-root /path/to/cleaned_coordinates \
   --photo-root /path/to/camera_offloads \
@@ -95,8 +94,8 @@ from synchronized camera and GPS track timestamps. For the April 28 yellow
 camera photos, the camera EXIF times match points in `oc_blue_4-28-26.csv`
 within one second. The track is used as the location source; the coordinate
 provenance and time offset are retained in the override table and bundle.
-`P4281002.JPG` remains unlocated because its camera time is 25 seconds after
-the end of the red track.
+`P4281002.JPG` is excluded because its camera time is 25 seconds after the end
+of the red track, leaving it without a GPS match.
 
 The generated photos directory is ignored by Git so large images are not added
 to the repository. Rebuild an existing bundle with `--replace`; this option
@@ -111,6 +110,6 @@ photo URLs in the metadata for a bucket, pass its URL prefix, for example:
 gcloud storage rsync coral_photo_bundle/photos \
   gs://YOUR_BUCKET/photos --recursive
 
-python3 scripts/build_coral_photo_bundle.py \
+Rscript scripts/build_coral_photo_bundle.R \
   --photo-base-url https://storage.googleapis.com/YOUR_BUCKET
 ```
