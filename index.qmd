@@ -3,7 +3,7 @@ title: "Hurricane Hole Coral Photo Atlas"
 ---
 
 Explore coral observations in Hurricane Hole, St. John, U.S. Virgin Islands, a unique co-existing mangrove-habitat which suffered extensive damage following the 2017 hurricanes. Surveys were conducted February - September 2026 to catalogue existing coral colonies. Photos included here are limited to target taxa. Use the filters to
-explore mapped observations by taxon or substrate.
+explore all mapped observations or filter by taxon or surrounding substrate.
 
 Photos and precise survey locations are publicly accessible from this atlas.
 
@@ -270,7 +270,6 @@ atlas$Substrate <- vapply(atlas$SubstrateKey, function(value) {
   if (is.na(label)) value else label
 }, character(1))
 atlas$TaxonHtml <- vapply(atlas$TaxonKey, taxon_html, character(1))
-atlas$RowKey <- sprintf("photo-%04d", seq_len(nrow(atlas)))
 atlas$PhotoCard <- paste0(
   '<a class="photo-card-link" href="', htmltools::htmlEscape(atlas$URL),
   '" target="_blank" rel="noopener"><img src="', htmltools::htmlEscape(atlas$URL),
@@ -279,10 +278,10 @@ atlas$PhotoCard <- paste0(
 )
 
 mapped <- atlas[!is.na(atlas$Latitude) & !is.na(atlas$Longitude), ]
-shared <- SharedData$new(mapped, key = ~RowKey, group = "coral-atlas")
+shared <- SharedData$new(mapped, key = ~Filename, group = "coral-atlas")
 gallery_shared <- SharedData$new(
-  mapped[, c("RowKey", "Filename", "Taxon", "Substrate", "PhotoCard")],
-  key = ~RowKey,
+  mapped[, c("Filename", "PhotoCard")],
+  key = ~Filename,
   group = "coral-atlas"
 )
 ```
@@ -352,10 +351,11 @@ datatable(
     autoWidth = TRUE,
     scrollX = FALSE,
     ordering = FALSE,
+    searching = FALSE,
     lengthChange = FALSE,
     dom = "tp",
-    columnDefs = list(list(targets = c(0, 1, 2, 3), visible = FALSE))
+    columnDefs = list(list(targets = 0, visible = FALSE))
   ),
-  colnames = c("RowKey", "Filename", "Taxon", "Substrate", "Photo")
+  colnames = c("Filename", "Photo")
 )
 ```
