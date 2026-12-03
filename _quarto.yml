@@ -12,8 +12,3 @@ format:
   html:
     toc: false
     page-layout: full
-    css: coral-atlas.css
-
-resources:
-  - coral_photo_bundle/photos.json
-  - coral_photo_bundle/photo_points.geojson
