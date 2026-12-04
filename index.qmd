@@ -143,6 +143,14 @@ cat(
   }
   .leaflet-control .atlas-fit-photos:hover { background: #30473d; }
   .easy-button-container { display: none !important; }
+  .leaflet-popup-content .map-photo-preview {
+    display: block;
+    width: auto;
+    max-width: min(300px, 70vw);
+    max-height: min(45vh, 300px);
+    margin: 0 auto .35rem;
+    object-fit: contain;
+  }
   .leaflet-control-attribution {
     background: rgb(16 25 22 / 86%) !important;
     color: var(--muted);
@@ -182,15 +190,18 @@ cat(
   .photo-card-link { display: block; background: #0c120f; }
   button.photo-card-link {
     width: 100%;
+    aspect-ratio: 4 / 3;
     padding: 0;
     overflow: hidden;
     border: 0;
     cursor: zoom-in;
   }
   .photo-viewer {
-    width: min(92vw, 1100px);
-    max-width: none;
-    max-height: 92vh;
+    width: fit-content;
+    max-width: 92vw;
+    max-height: 92dvh;
+    box-sizing: border-box;
+    overflow: auto;
     padding: 1rem;
     border: 1px solid var(--line);
     border-radius: .75rem;
@@ -200,8 +211,10 @@ cat(
   .photo-viewer::backdrop { background: rgb(0 0 0 / 82%); }
   .photo-viewer img {
     display: block;
-    max-width: 100%;
-    max-height: 78vh;
+    width: auto;
+    height: auto;
+    max-width: calc(92vw - 2rem);
+    max-height: calc(92dvh - 7rem);
     margin: 0 auto;
     object-fit: contain;
   }
@@ -222,6 +235,10 @@ cat(
     aspect-ratio: 4 / 3;
     object-fit: cover;
     transition: opacity 140ms ease;
+  }
+  button.photo-card-link img {
+    height: 100%;
+    object-fit: contain;
   }
   .photo-card-link:hover img { opacity: .88; }
   .taxon-label {
@@ -438,8 +455,8 @@ map <- leaflet(shared) |>
       spiderfyOnMaxZoom = TRUE
     ),
     popup = ~paste0(
-      '<img src="', htmltools::htmlEscape(URL),
-      '" alt="Coral survey photo" style="max-width:300px"><br>',
+      '<img class="map-photo-preview" src="', htmltools::htmlEscape(URL),
+      '" alt="Coral survey photo"><br>',
       "<strong>", TaxonHtml, "</strong>"
     )
   ) |>
