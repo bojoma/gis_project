@@ -100,6 +100,25 @@ cat(
     border-radius: .75rem;
     background: #17211c;
   }
+  .atlas-viewer {
+    display: grid;
+    grid-template-columns: minmax(280px, .9fr) minmax(360px, 1.1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .atlas-viewer > section { min-width: 0; }
+  .atlas-viewer #survey-map .leaflet-container {
+    height: min(64vh, 620px) !important;
+    min-height: 360px;
+  }
+  .atlas-viewer #survey-photos .dataTables_wrapper {
+    height: min(64vh, 620px);
+    overflow: auto;
+    padding-right: .4rem;
+  }
+  .atlas-viewer #survey-photos table.dataTable tbody {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  }
   .leaflet-popup-content-wrapper, .leaflet-popup-tip {
     background: #19231f;
     color: var(--ink);
@@ -109,6 +128,21 @@ cat(
     background: #19231f !important;
     color: var(--ink) !important;
   }
+  .leaflet-control .atlas-fit-photos {
+    width: auto;
+    height: 30px;
+    border: 0;
+    padding: 0 .55rem;
+    background: #19231f;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 30px;
+    white-space: nowrap;
+  }
+  .leaflet-control .atlas-fit-photos:hover { background: #30473d; }
+  .easy-button-container { display: none !important; }
   .leaflet-control-attribution {
     background: rgb(16 25 22 / 86%) !important;
     color: var(--muted);
@@ -146,6 +180,42 @@ cat(
   }
   table.dataTable tbody tr:hover { background: #24352e !important; }
   .photo-card-link { display: block; background: #0c120f; }
+  button.photo-card-link {
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    cursor: zoom-in;
+  }
+  .photo-viewer {
+    width: min(92vw, 1100px);
+    max-width: none;
+    max-height: 92vh;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .photo-viewer::backdrop { background: rgb(0 0 0 / 82%); }
+  .photo-viewer img {
+    display: block;
+    max-width: 100%;
+    max-height: 78vh;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+  .photo-viewer-close {
+    display: block;
+    margin: 0 0 .75rem auto;
+    padding: .4rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: .4rem;
+    background: #111a16;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .photo-viewer-caption { margin: .75rem 0 0; color: var(--ink); }
   table.dataTable img {
     display: block;
     width: 100%;
@@ -169,6 +239,14 @@ cat(
   @media (max-width: 600px) {
     .leaflet-container { min-height: 55vh; }
     table.dataTable tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  }
+  @media (max-width: 640px) {
+    .atlas-viewer { grid-template-columns: minmax(0, 1fr); }
+    .atlas-viewer #survey-map .leaflet-container {
+      height: min(50vh, 440px) !important;
+      min-height: 300px;
+    }
+    .atlas-viewer #survey-photos .dataTables_wrapper { height: 60vh; }
   }
   .filter-row {
   display: grid;
@@ -287,10 +365,12 @@ atlas$Substrate <- vapply(atlas$SubstrateKey, function(value) {
 atlas$TaxonHtml <- vapply(atlas$TaxonKey, taxon_html, character(1))
 atlas$RowKey <- sprintf("photo-%04d", seq_len(nrow(atlas)))
 atlas$PhotoCard <- paste0(
-  '<a class="photo-card-link" href="', htmltools::htmlEscape(atlas$URL),
-  '" target="_blank" rel="noopener"><img src="', htmltools::htmlEscape(atlas$URL),
+  '<button class="photo-card-link" type="button" data-row-key="',
+  htmltools::htmlEscape(atlas$RowKey), '" data-photo-src="',
+  htmltools::htmlEscape(atlas$URL), '" data-photo-alt="Coral photo showing ',
+  htmltools::htmlEscape(atlas$Taxon), '"><img src="', htmltools::htmlEscape(atlas$URL),
   '" alt="Coral photo showing ', htmltools::htmlEscape(atlas$Taxon),
-  '" loading="lazy"></a><p class="taxon-label">', atlas$TaxonHtml, "</p>"
+  '" loading="lazy"></button><p class="taxon-label">', atlas$TaxonHtml, "</p>"
 )
 
 mapped <- atlas[!is.na(atlas$Latitude) & !is.na(atlas$Longitude), ]
@@ -333,29 +413,124 @@ htmltools::div(
 )
 ```
 
+::: {.atlas-viewer}
+
 ## Survey map
 
 ```{r}
 #| label: survey-map
 #| echo: false
-leaflet(shared) |>
+map <- leaflet(shared) |>
   addProviderTiles(providers$Esri.WorldImagery) |>
-  addScaleBar(position = "bottomleft") |>
-  addCircleMarkers(
+  addScaleBar(
+    position = "bottomleft",
+    options = scaleBarOptions(metric = TRUE, imperial = FALSE, maxWidth = 200)
+  ) |>
+  addMarkers(
     lng = ~Longitude,
     lat = ~Latitude,
-    radius = 5,
-    color = "#ffffff",
-    fillColor = "#f4c95d",
-    fillOpacity = 0.9,
-    stroke = TRUE,
-    weight = 1,
+    layerId = ~RowKey,
+    clusterId = "photo-locations",
+    options = markerOptions(opacity = 1),
+    clusterOptions = markerClusterOptions(
+      maxClusterRadius = 42,
+      showCoverageOnHover = FALSE,
+      spiderfyOnMaxZoom = TRUE
+    ),
     popup = ~paste0(
       '<img src="', htmltools::htmlEscape(URL),
       '" alt="Coral survey photo" style="max-width:300px"><br>',
       "<strong>", TaxonHtml, "</strong>"
     )
+  ) |>
+  fitBounds(
+    min(mapped$Longitude),
+    min(mapped$Latitude),
+    max(mapped$Longitude),
+    max(mapped$Latitude),
+    options = list(padding = c(12, 12), maxZoom = 17)
   )
+
+htmlwidgets::onRender(
+  map,
+  htmlwidgets::JS("
+    function(el, x) {
+      var map = this;
+      var photoBounds = map.getBounds();
+      var photoClusters = map.layerManager.getLayer('cluster', 'photo-locations');
+      var activeHighlight = null;
+      var activeKey = null;
+
+      function clearHighlight() {
+        if (activeHighlight) map.removeLayer(activeHighlight);
+        activeHighlight = null;
+        activeKey = null;
+      }
+
+      document.addEventListener('click', function(event) {
+        var card = event.target.closest('.photo-card-link');
+        if (!card) return;
+        var dialog = document.getElementById('photo-viewer');
+        var image = dialog.querySelector('img');
+        image.src = card.dataset.photoSrc;
+        image.alt = card.dataset.photoAlt;
+        dialog.querySelector('.photo-viewer-caption').innerHTML =
+          card.parentElement.querySelector('.taxon-label').innerHTML;
+        dialog.showModal();
+      });
+
+      document.addEventListener('pointerover', function(event) {
+        var card = event.target.closest('.photo-card-link');
+        if (!card || card.contains(event.relatedTarget)) return;
+        var rowKey = card.dataset.rowKey;
+        var marker = photoClusters.clusterLayerStore._layers[rowKey];
+        if (!marker) return;
+        clearHighlight();
+        activeKey = rowKey;
+        map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 17), { duration: 0.5 });
+        activeHighlight = L.circleMarker(marker.getLatLng(), {
+          radius: 13,
+          color: '#ffffff',
+          weight: 4,
+          opacity: 1,
+          fillColor: '#f4c95d',
+          fillOpacity: 0.8
+        }).addTo(map);
+      });
+
+      document.addEventListener('pointerout', function(event) {
+        var card = event.target.closest('.photo-card-link');
+        if (!card || card.contains(event.relatedTarget)) return;
+        if (activeKey === card.dataset.rowKey) clearHighlight();
+      });
+
+      document.getElementById('photo-viewer-close').addEventListener('click', function() {
+        document.getElementById('photo-viewer').close();
+      });
+      document.getElementById('photo-viewer').addEventListener('click', function(event) {
+        if (event.target === this) this.close();
+      });
+
+      var FitPhotosControl = L.Control.extend({
+        options: { position: 'topleft' },
+        onAdd: function() {
+          var button = L.DomUtil.create('button', 'leaflet-bar atlas-fit-photos');
+          button.type = 'button';
+          button.title = 'Zoom to all photos';
+          button.setAttribute('aria-label', 'Zoom to all photos');
+          button.textContent = 'Zoom to all photos';
+          L.DomEvent.on(button, 'click', function(event) {
+            L.DomEvent.stop(event);
+            map.fitBounds(photoBounds, { padding: [12, 12], maxZoom: 17 });
+          });
+          L.DomEvent.disableClickPropagation(button);
+          return button;
+        }
+      });
+      map.addControl(new FitPhotosControl());
+    }
+  ")
+)
 ```
 
 ## Survey photos
@@ -363,6 +538,7 @@ leaflet(shared) |>
 ```{r}
 #| label: photo-table
 #| echo: false
+htmltools::tagList(
 datatable(
   gallery_shared,
   escape = FALSE,
@@ -378,5 +554,20 @@ datatable(
     columnDefs = list(list(targets = c(0, 1, 2, 3), visible = FALSE))
   ),
   colnames = c("RowKey", "Filename", "Taxon", "Substrate", "Photo")
+),
+htmltools::tags$dialog(
+  id = "photo-viewer",
+  class = "photo-viewer",
+  htmltools::tags$button(
+    id = "photo-viewer-close",
+    class = "photo-viewer-close",
+    type = "button",
+    "Close"
+  ),
+  htmltools::tags$img(alt = ""),
+  htmltools::tags$p(class = "photo-viewer-caption")
+)
 )
 ```
+
+:::
