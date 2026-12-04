@@ -382,10 +382,38 @@ gallery_shared <- SharedData$new(
 ```{r}
 #| label: filters
 #| echo: false
+filter_with_all <- function(id, label, shared_data, column) {
+  control <- filter_select(
+    id,
+    label,
+    shared_data,
+    column,
+    multiple = FALSE
+  )
+  options_json <- as.character(
+    control$children[[2]]$children[[2]]$children[[1]]
+  )
+  all_keys <- shared_data$data(
+    withSelection = FALSE,
+    withFilter = FALSE,
+    withKey = TRUE
+  )$key_
+  all_keys_json <- jsonlite::toJSON(all_keys, auto_unbox = FALSE)
+  options_json <- sub(
+    '"map"\\s*:\\s*\\{',
+    paste0('"map": {\n    "": ', all_keys_json, ','),
+    options_json
+  )
+  control$children[[2]]$children[[2]]$children[[1]] <- htmltools::HTML(
+    options_json
+  )
+  control
+}
+
 htmltools::div(
   class = "filter-row",
-  filter_select("taxon-filter", "Taxon", shared, ~Taxon, multiple = FALSE),
-  filter_select("substrate-filter", "Substrate", shared, ~Substrate, multiple = FALSE)
+  filter_with_all("taxon-filter", "Taxon", shared, ~Taxon),
+  filter_with_all("substrate-filter", "Substrate", shared, ~Substrate)
 )
 ```
 
