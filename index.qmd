@@ -427,7 +427,7 @@ htmltools::div(
 map <- leaflet(shared) |>
   addProviderTiles(providers$Esri.WorldImagery) |>
   addScaleBar(
-    position = "bottomleft",
+    position = "topright",
     options = scaleBarOptions(metric = TRUE, imperial = FALSE, maxWidth = 200)
   ) |>
   addMarkers(
