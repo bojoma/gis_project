@@ -54,28 +54,6 @@ cat(
     color: #f1c5b2;
     font-size: .92rem;
   }
-  .atlas-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .8rem;
-    margin: 1.5rem 0;
-  }
-  .stat-card {
-    display: grid;
-    gap: .3rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--line);
-    border-radius: .7rem;
-    background: var(--paper);
-  }
-  .stat-label {
-    color: var(--muted);
-    font-size: .75rem;
-    font-weight: 750;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-  }
-  .stat-card strong { color: var(--sea-dark); font-size: 1.7rem; }
   .form-group {
     margin: .8rem 0 1.5rem;
     padding: .8rem;
@@ -399,25 +377,6 @@ gallery_shared <- SharedData$new(
 )
 ```
 
-```{r}
-#| label: summary
-#| echo: false
-taxa <- sort(unique(atlas$Taxon[atlas$Taxon != ""]))
-htmltools::div(
-  class = "atlas-stats",
-  htmltools::div(
-    class = "stat-card",
-    htmltools::span(class = "stat-label", "Photos"),
-    htmltools::strong(nrow(atlas))
-  ),
-  htmltools::div(
-    class = "stat-card",
-    htmltools::span(class = "stat-label", "Taxa"),
-    htmltools::strong(length(taxa))
-  )
-)
-```
-
 ## Filters
 
 ```{r}
@@ -477,6 +436,24 @@ htmlwidgets::onRender(
       var photoClusters = map.layerManager.getLayer('cluster', 'photo-locations');
       var activeHighlight = null;
       var activeKey = null;
+      var photoFilter = new crosstalk.FilterHandle('coral-atlas');
+
+      function updatePhotoMarkers(event) {
+        var visibleKeys = event.value ? new Set(event.value) : null;
+        var markerStore = photoClusters.clusterLayerStore._layers;
+        var visibleMarkers = Object.keys(markerStore)
+          .filter(function(rowKey) {
+            return !visibleKeys || visibleKeys.has(rowKey);
+          })
+          .map(function(rowKey) {
+            return markerStore[rowKey];
+          });
+        photoClusters.clearLayers();
+        photoClusters.addLayers(visibleMarkers);
+      }
+
+      photoFilter.on('change', updatePhotoMarkers);
+      updatePhotoMarkers({ value: photoFilter.filteredKeys });
 
       function clearHighlight() {
         if (activeHighlight) map.removeLayer(activeHighlight);
