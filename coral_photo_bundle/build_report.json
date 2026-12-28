@@ -1,12 +1,12 @@
 {
-  "built_at_utc": "2026-12-28 01:16:15 UTC",
-  "photo_count": 949,
-  "annotation_count": 1530,
-  "geotagged_photo_count": 949,
+  "built_at_utc": "2026-12-28 01:25:07 UTC",
+  "photo_count": 950,
+  "annotation_count": 1531,
+  "geotagged_photo_count": 950,
   "missing_gps_photo_count": 0,
-  "copied_photo_bytes": 3209659632,
+  "copied_photo_bytes": 3215280434,
   "coordinate_match_counts": {
-    "project": 931,
+    "project": 932,
     "track_timestamp": 11,
     "unique_filename": 7
   },
@@ -24,7 +24,7 @@
     "DSTO": 1,
     "MLAM": 0,
     "MYCE": 0,
-    "SCUB": 6,
+    "SCUB": 7,
     "SLAC": 0,
     "EFAS": 96,
     "ACER": 0,
