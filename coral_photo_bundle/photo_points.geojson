@@ -7401,7 +7401,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "ORBI",
         "taxa": "ORBI",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 2,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
@@ -7420,7 +7420,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "OFRA",
         "taxa": "ORBI",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 5,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
@@ -7439,7 +7439,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "DLAB",
         "taxa": "DLAB",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 1,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
@@ -7458,7 +7458,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "ORBI",
         "taxa": "ORBI",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 2,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
@@ -7477,7 +7477,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "ORBI",
         "taxa": "ORBI",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 1,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
@@ -7496,7 +7496,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "ORBI",
         "taxa": "ORBI",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 3,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
@@ -7515,7 +7515,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "ORBI",
         "taxa": "ORBI",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 4,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
@@ -7534,7 +7534,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "ORBI",
         "taxa": "ORBI",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 1,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
@@ -7553,7 +7553,7 @@
         "project": "otter/oc_red_4-30-26",
         "classes": "ORBI",
         "taxa": "ORBI",
-        "substrates": "R",
+        "substrates": "B",
         "annotation_count": 8,
         "coordinate_match": "project",
         "coordinate_source": "oc_red_4-30-26_photo_coordinates.csv"
