@@ -37,6 +37,7 @@ taglab_root <- file.path(root, "taglab_projects")
 project_dir <- file.path(taglab_root, "owner", "survey_1")
 coordinate_root <- file.path(root, "coordinates")
 photo_root <- file.path(root, "camera_offloads")
+master_csv <- file.path(root, "master_taglab_data.csv")
 dir.create(project_dir, recursive = TRUE)
 dir.create(coordinate_root)
 
@@ -63,6 +64,19 @@ project <- list(images = list(
 write_json(file.path(project_dir, "survey_1.json"), project)
 write.csv(data.frame(filename = "P1", lat = 18.3, lon = -64.6),
           file.path(coordinate_root, "survey_1_photo_coordinates.csv"), row.names = FALSE)
+write.csv(data.frame(
+  bay = c("owner", "owner", "owner", "owner"),
+  taglab_project = rep("survey_1", 4),
+  photo_filename = c("P1", "P1", "P2", "P3"),
+  colony_id = c("7", "9", "10", "11"),
+  class = c("DLAB", "ORBI", "PHAM", "PHAM"),
+  substrate = c("M2", "", "", ""),
+  notes = c("", "same genet", "", ""),
+  area_cm2 = c(1, 0, 0, 0),
+  perimeter_cm = c(3, 0, 0, 0),
+  length_cm = c(2, 0, 0, 0),
+  width_cm = c(1, 0, 0, 0)
+), master_csv, row.names = FALSE)
 override_path <- file.path(root, "gps_coordinate_overrides.csv")
 write.csv(data.frame(
   project_folder = "owner/survey_1", photo_filename = "P2.JPG",
@@ -71,7 +85,8 @@ write.csv(data.frame(
 ), override_path, row.names = FALSE)
 
 records <- collect_photos(taglab_root, coordinate_root, photo_root,
-                          gps_overrides_path = override_path)
+                          gps_overrides_path = override_path,
+                          master_csv_path = master_csv)
 output_dir <- file.path(root, "bundle")
 report <- build_bundle(output_dir, records)
 expect_equal(report$photo_count, 2)
@@ -81,6 +96,12 @@ expect_true(file.exists(file.path(output_dir, "photos", "owner", "survey_1", "P1
 photos <- fromJSON(file.path(output_dir, "photos.json"), simplifyVector = FALSE)
 expect_equal(length(photos), 2)
 expect_equal(sort(unlist(photos[[1]]$classes)), c("DLAB", "ORBI"))
+expect_equal(unlist(photos[[1]]$substrates), "M2")
+annotations <- read.csv(file.path(output_dir, "photo_annotations.csv"),
+                        stringsAsFactors = FALSE, check.names = FALSE)
+expect_equal(annotations$substrate[annotations$class == "DLAB"], "M2")
+expect_equal(annotations$area_cm2[annotations$class == "DLAB"], 1)
+expect_equal(annotations$notes[annotations$class == "ORBI"], "same genet")
 geojson <- fromJSON(file.path(output_dir, "photo_points.geojson"), simplifyVector = FALSE)
 expect_equal(length(geojson$features), 2)
 expect_equal(unlist(geojson$features[[1]]$geometry$coordinates), c(-64.6, 18.3))

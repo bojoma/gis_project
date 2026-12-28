@@ -12,8 +12,9 @@ script_path <- if (length(script_arg)) sub("^--file=", "", script_arg[[1]]) else
 project_root <- normalizePath(dirname(dirname(normalizePath(script_path, mustWork = FALSE))), mustWork = FALSE)
 workspace_root <- dirname(project_root)
 
-default_taglab_root <- file.path(workspace_root, "taglab_projects")
-default_coordinates_root <- file.path(workspace_root, "data", "cleaned_coordinates")
+default_taglab_root <- file.path(workspace_root, "photo_processing", "taglab_projects")
+default_coordinates_root <- file.path(workspace_root, "photo_processing", "data", "cleaned_coordinates")
+default_master_csv <- file.path(workspace_root, "photo_processing", "data", "master_taglab_data.csv")
 default_photo_root <- normalizePath(file.path(workspace_root, "..", "camera_offloads"), mustWork = FALSE)
 default_output_dir <- file.path(project_root, "coral_photo_bundle")
 default_gps_overrides <- file.path(project_root, "gps_coordinate_overrides.csv")
@@ -219,6 +220,66 @@ selected_annotations <- function(image) {
   selected
 }
 
+load_master_annotations <- function(path) {
+  frame <- read.csv(path, stringsAsFactors = FALSE, check.names = FALSE,
+                    fileEncoding = "UTF-8-BOM")
+  names(frame) <- trimws(names(frame))
+  lower_names <- tolower(names(frame))
+  required <- c("photo_filename", "class")
+  if (!all(required %in% lower_names)) {
+    stop("Master CSV is missing required columns: ", paste(setdiff(required, lower_names), collapse = ", "))
+  }
+  has_project_folder <- "project_folder" %in% lower_names
+  has_split_project <- all(c("bay", "taglab_project") %in% lower_names)
+  if (!has_project_folder && !has_split_project) {
+    stop("Master CSV needs project_folder or both bay and taglab_project columns")
+  }
+
+  value_at <- function(row, field) {
+    index <- match(field, lower_names)
+    if (is.na(index)) return("")
+    value <- as.character(frame[[index]][row])
+    if (is.na(value)) "" else trimws(value)
+  }
+  number_at <- function(row, field) {
+    raw_value <- value_at(row, field)
+    if (!nzchar(raw_value)) return(0)
+    value <- suppressWarnings(as.numeric(raw_value))
+    if (is.na(value)) stop("Invalid ", field, " in master CSV at row ", row + 1)
+    round(value, 3)
+  }
+
+  annotations <- list()
+  if (!nrow(frame)) return(annotations)
+  for (i in seq_len(nrow(frame))) {
+    project_folder <- value_at(i, "project_folder")
+    if (!nzchar(project_folder) && has_split_project) {
+      project_folder <- paste(value_at(i, "bay"), value_at(i, "taglab_project"), sep = "/")
+    }
+    filename <- value_at(i, "photo_filename")
+    class_name <- toupper(value_at(i, "class"))
+    if (!nzchar(project_folder) || !nzchar(filename) || !class_name %in% target_classes) next
+
+    project_path <- safe_project_path(project_folder)
+    photo_stem <- tolower(tools::file_path_sans_ext(basename(filename)))
+    key <- paste0(tolower(project_path), "\034", photo_stem)
+    annotation <- list(
+      class = class_name,
+      taxon_group = unname(class_groups[[class_name]]),
+      annotation_type = value_at(i, "annotation_type"),
+      colony_id = value_at(i, "colony_id"),
+      substrate = value_at(i, "substrate"),
+      notes = value_at(i, "notes"),
+      area_cm2 = number_at(i, "area_cm2"),
+      perimeter_cm = number_at(i, "perimeter_cm"),
+      length_cm = number_at(i, "length_cm"),
+      width_cm = number_at(i, "width_cm")
+    )
+    annotations[[key]] <- c(annotations[[key]] %||% list(), list(annotation))
+  }
+  annotations
+}
+
 source_image_for <- function(image, photo_root) {
   channels <- image$channels %||% list()
   rgb <- Filter(function(channel) {
@@ -256,11 +317,13 @@ photo_source_url <- function(photo_path, photo_base_url) {
 }
 
 collect_photos <- function(taglab_root, coordinates_root, photo_root, photo_base_url = NULL,
-                           gps_overrides_path = NULL) {
+                           gps_overrides_path = NULL, master_csv_path = default_master_csv) {
   if (!dir.exists(taglab_root)) stop("TagLab project root not found")
   if (!dir.exists(coordinates_root)) stop("Coordinate root not found")
+  if (!file.exists(master_csv_path)) stop("Master CSV not found: ", master_csv_path)
   project_jsons <- discover_project_jsons(taglab_root)
   if (!length(project_jsons)) stop("No TagLab project JSON files found")
+  master_annotations <- load_master_annotations(master_csv_path)
   unique_coordinates <- load_unique_photo_coordinates(coordinates_root)
   gps_overrides <- load_gps_overrides(gps_overrides_path)
   records <- list()
@@ -274,7 +337,12 @@ collect_photos <- function(taglab_root, coordinates_root, photo_root, photo_base
     project <- fromJSON(project_json, simplifyVector = FALSE)
     for (image in project$images %||% list()) {
       if (!is.list(image)) next
-      annotations <- selected_annotations(image)
+      image_name <- image$name %||% ""
+      annotation_key <- paste0(
+        tolower(project_path), "\034",
+        tolower(tools::file_path_sans_ext(basename(image_name)))
+      )
+      annotations <- master_annotations[[annotation_key]] %||% list()
       if (!length(annotations)) next
       source <- source_image_for(image, photo_root)
       filename <- basename(source)
@@ -452,6 +520,7 @@ parse_args <- function() {
   values <- list(
     `taglab-root` = default_taglab_root,
     `coordinates-root` = default_coordinates_root,
+    `master-csv` = default_master_csv,
     `photo-root` = default_photo_root,
     `output-dir` = default_output_dir,
     `gps-overrides` = default_gps_overrides,
@@ -462,7 +531,7 @@ parse_args <- function() {
   while (i <= length(args)) {
     arg <- args[i]
     if (arg == "--replace") values$replace <- TRUE
-    else if (arg %in% c("--taglab-root", "--coordinates-root", "--photo-root",
+    else if (arg %in% c("--taglab-root", "--coordinates-root", "--master-csv", "--photo-root",
                        "--output-dir", "--gps-overrides", "--photo-base-url")) {
       key <- sub("^--", "", arg)
       i <- i + 1
@@ -481,7 +550,8 @@ if (sys.nframe() == 0) {
     normalizePath(args$`coordinates-root`, mustWork = TRUE),
     if (nzchar(args$`photo-root`)) normalizePath(args$`photo-root`, mustWork = FALSE) else NULL,
     args$`photo-base-url`,
-    if (nzchar(args$`gps-overrides`)) normalizePath(args$`gps-overrides`, mustWork = FALSE) else NULL
+    if (nzchar(args$`gps-overrides`)) normalizePath(args$`gps-overrides`, mustWork = FALSE) else NULL,
+    normalizePath(args$`master-csv`, mustWork = TRUE)
   )
   report <- build_bundle(normalizePath(args$`output-dir`, mustWork = FALSE), records,
                          replace_existing = args$replace)
