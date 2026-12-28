@@ -260,6 +260,14 @@ load_master_annotations <- function(path) {
     class_name <- toupper(value_at(i, "class"))
     if (!nzchar(project_folder) || !nzchar(filename) || !class_name %in% target_classes) next
 
+    raw_substrate <- toupper(value_at(i, "substrate"))
+    substrate <- if (raw_substrate %in% substrate_codes) raw_substrate else ""
+    note_values <- c(
+      if (nzchar(raw_substrate) && !raw_substrate %in% substrate_codes) raw_substrate,
+      value_at(i, "notes")
+    )
+    notes <- paste(note_values[nzchar(note_values)], collapse = "; ")
+
     project_path <- safe_project_path(project_folder)
     photo_stem <- tolower(tools::file_path_sans_ext(basename(filename)))
     key <- paste0(tolower(project_path), "\034", photo_stem)
@@ -268,8 +276,8 @@ load_master_annotations <- function(path) {
       taxon_group = unname(class_groups[[class_name]]),
       annotation_type = value_at(i, "annotation_type"),
       colony_id = value_at(i, "colony_id"),
-      substrate = value_at(i, "substrate"),
-      notes = value_at(i, "notes"),
+      substrate = substrate,
+      notes = notes,
       area_cm2 = number_at(i, "area_cm2"),
       perimeter_cm = number_at(i, "perimeter_cm"),
       length_cm = number_at(i, "length_cm"),
